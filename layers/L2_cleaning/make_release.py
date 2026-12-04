@@ -32,7 +32,8 @@ from parse_basmati import INFO_FLAGS  # noqa: E402
 TIDY = ROOT / "data" / "processed" / "basmati" / "basmati_tidy.csv"
 RECON = ROOT / "results" / "L2_cleaning" / "reconciliation.csv"
 COORDS = ROOT / "legacy" / "v2_from_rp_kisan" / "experiments" / "mandi_coordinates.csv"
-NAME = "basmati_punjab_release1"
+# a corrected or extended release needs a new name (the product refuses a changed manifest under an old name)
+NAME = sys.argv[1] if len(sys.argv) > 1 else "basmati_punjab_release1"
 OBS_COLUMNS = ["row_id", "source_file", "line_no", "market_raw", "variety_raw", "date", "date_inferred", "arrivals_t",
                "arrivals_shared", "min_price", "max_price", "modal_price", "flags"]
 CENT, MILLI = Decimal("0.01"), Decimal("0.001")
@@ -106,7 +107,7 @@ def main() -> int:
     write_csv(out / "mandis.csv", ["name", "town", "state", "latitude", "longitude", "coordinate_source"], mandis)
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False).stdout.strip()
     manifest = {
-        "release_name": NAME, "commodity": "Paddy(Basmati)", "crop": "PADDY", "msp_applies": False, "state": "Punjab", "source": "AGMARKNET, Date Wise Prices for Specified Commodity (manual CSV export, filed 22-24 Oct 2026)",
+        "release_name": NAME, "commodity": "Paddy(Basmati)", "crop": "PADDY", "msp_applies": False, "state": "Punjab", "source": "AGMARKNET, Date Wise Prices for Specified Commodity (manual CSV export, filed 22-24 Oct 2026" + (", Oct and Nov 2026 re-filed 4 Dec 2026)" if NAME != "basmati_punjab_release1" else ")"),
         **counts, "files": {"observations.csv": sha256_file(out / "observations.csv"), "mandis.csv": sha256_file(out / "mandis.csv")},
         "mandis": len(mandis), "mandis_with_coordinates": sum(1 for m in mandis if m["latitude"]),
         "raw_files": {r["source_file"]: {"sha256": r["sha256"], "data_rows": int(r["data_rows"])} for r in recon},
